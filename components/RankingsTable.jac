@@ -1,5 +1,5 @@
 import from models { RankedGame }
-import from .Formatting { money, percent, odds, metric_label, metric_display }
+import from .Formatting { money, percent, odds, metric_label, metric_display, metric_description, odds_comparison }
 import from .Icon { Icon }
 
 def:pub RankingsTable(
@@ -9,14 +9,14 @@ def:pub RankingsTable(
     metric: str,
     onInspect: Callable[[RankedGame], None]
 ) -> JsxElement {
-    has page: int = 0;
+    has page: int = 0, page_size: int = 25;
     can with [games] entry {
         page = 0;
     }
-    pages = max(1, int((len(games) + 11) / 12));
+    pages = max(1, int((len(games) + page_size - 1) / page_size));
     current = min(page, pages - 1);
-    start = current * 12;
-    visible = games[start:start + 12];
+    start = current * page_size;
+    visible = games[start:start + page_size];
 
     return
         <div className="rankings-results" aria-busy={loading}>
@@ -37,13 +37,13 @@ def:pub RankingsTable(
                                 <th className="rank-column" scope="col">#</th>
                                 <th scope="col">Game</th>
                                 <th scope="col">Ticket</th>
-                                <th scope="col" className="selected-column">
+                                <th scope="col" className="selected-column" title={metric_description(metric)}>
                                     {"Est. " + metric_label(metric)}
                                     <span aria-hidden="true"> ↓</span>
                                 </th>
-                                <th scope="col">Est. gross EV / $1</th>
-                                <th scope="col">Est. jackpot odds</th>
-                                <th scope="col">Top prizes left</th>
+                                {<th scope="col" title={metric_description("ev_per_dollar")}>Est. return / $1</th> if metric != "ev_per_dollar" else None}
+                                {<th scope="col" title={metric_description("jackpot_probability")}>Est. jackpot odds</th> if metric != "jackpot_probability" and metric != "jackpot_boost" else None}
+                                {<th scope="col" title={metric_description("top_prizes_remaining")}>Top prizes left</th> if metric != "top_prizes_remaining" else None}
                                 <th scope="col">
                                     <span className="sr-only">View details</span>
                                 </th>
@@ -83,14 +83,17 @@ def:pub RankingsTable(
                                         <span className="metric-value">
                                             {metric_display(item, metric)}
                                         </span>
+                                        {<small className="odds-context">{odds_comparison(item, metric)}</small> if metric in ["jackpot_boost", "profit_boost", "any_boost"] else None}
+                                        {<small className="estimate-flag">Above $1: inventory and claim delays make this uncertain, not assured profit.</small> if metric == "ev_per_dollar" and item.metrics.ev_per_dollar is not None and item.metrics.ev_per_dollar > 1 else None}
                                     </td>
-                                    <td className="numeric">
+                                    {<td className="numeric">
                                         {money(item.metrics.ev_per_dollar)}
-                                    </td>
-                                    <td className="numeric">
+                                        {<small className="estimate-flag">Above $1: uncertain inventory; no assured profit.</small> if item.metrics.ev_per_dollar is not None and item.metrics.ev_per_dollar > 1 else None}
+                                    </td> if metric != "ev_per_dollar" else None}
+                                    {<td className="numeric">
                                         {odds(item.metrics.jackpot_probability)}
-                                    </td>
-                                    <td>
+                                    </td> if metric != "jackpot_probability" and metric != "jackpot_boost" else None}
+                                    {<td>
                                         <span className="retention-value">
                                             {percent(item.metrics.top_prizes_remaining)}
                                         </span>
@@ -108,7 +111,7 @@ def:pub RankingsTable(
                                                 }}
                                             />
                                         </div>
-                                    </td>
+                                    </td> if metric != "top_prizes_remaining" else None}
                                     <td>
                                         <button
                                             className="icon-button row-open"
@@ -138,7 +141,7 @@ def:pub RankingsTable(
                     {"Showing "
                         + str(start + 1)
                         + "–"
-                        + str(min(start + 12, len(games)))
+                        + str(min(start + page_size, len(games)))
                         + " of "
                         + str(len(games))
                         + " games"
@@ -149,6 +152,11 @@ def:pub RankingsTable(
                                 else "0 games match these filters"
                         )}
                 </p>
+                <label className="page-size">Rows per page
+                    <select aria-label="Rows per page" value={str(page_size)} onChange={lambda (e: ChangeEvent) { page_size = int(e.target.value); page = 0; }}>
+                        <option value="25">25</option><option value="50">50</option><option value="1000">All</option>
+                    </select>
+                </label>
                 <div className="pagination" aria-label="Results pagination">
                     <button
                         type="button"

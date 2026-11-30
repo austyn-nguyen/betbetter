@@ -51,8 +51,8 @@ impl Dashboard.reset_filters -> None {
     minimum = "0";
     maximum = "100";
     search = "";
-    sort_by = "jackpot_boost";
-    await load(Query(sort_by="jackpot_boost"));
+    sort_by = "ev_per_dollar";
+    await load(Query(sort_by="ev_per_dollar"));
 }
 
 impl Dashboard.inspect(item: RankedGame) -> None {
@@ -71,17 +71,33 @@ impl Dashboard.inspect(item: RankedGame) -> None {
 
 impl Dashboard.ask(e: FormEvent) -> None {
     e.preventDefault();
-    if not question.strip() {
-        return;
-    }
+    await ask_prompt(question);
+}
+
+impl Dashboard.ask_prompt(prompt: str) -> None {
+    if not prompt.strip() { return; }
+    question = prompt;
     asking = True;
     question_error = "";
     answer = None;
+    request_id.current += 1;
+    current_request = request_id.current;
+    timer = setTimeout(lambda {
+        if request_id.current == current_request {
+            request_id.current += 1;
+            asking = False;
+            question_error = "The data request took longer than 12 seconds. Use the explorer's price and ranking filters for calculated results, or retry. Definitions remain available in Methodology.";
+        }
+    }, 12000);
     try {
-        answer = await ask_question(question);
+        result = await ask_question(prompt);
+        if request_id.current == current_request { answer = result; }
     } except Exception {
-        question_error = "Could not answer this question. Try a simple ranking question with a valid price range.";
+        if request_id.current == current_request {
+            question_error = "The data service could not be reached. Your explorer results are still available; use its price and ranking filters or retry.";
+        }
     } finally {
-        asking = False;
+        clearTimeout(timer);
+        if request_id.current == current_request { asking = False; }
     }
 }

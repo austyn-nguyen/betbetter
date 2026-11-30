@@ -118,9 +118,12 @@ test "ingestion is idempotent" {
 test "question demo invokes same deterministic price filtering" {
     answer = answer_question("What are the five best $10–$20 scratchers in Michigan?", demo_latest());
     assert len(answer.games) == 3;
-    assert answer.mode == "demo rules";
+    assert answer.mode == "Calculated ranking";
     assert answer.games[0].game.game_id == "DEMO-MI-001";
-    assert answer_question("hello", latest_snapshots()).games == [];
+    with patch("repository.fetch_live", return_value=demo_snapshots()),
+         patch("assistant.normalize_question", return_value="hello") {
+        assert answer_question("hello", latest_snapshots()).games == [];
+    }
     with testraises(ValueError) { answer_question("", []); }
 }
 

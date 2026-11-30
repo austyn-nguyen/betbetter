@@ -1,13 +1,13 @@
 # betBetter
 
-Michigan scratch-off research built with the native Jac 0.37.x compiler and official Michigan Lottery data.
+Michigan scratch-off research built with native Jac 0.37.23 and official Michigan Lottery data.
 
 ```sh
 python3 dev.py
 ```
 
 Install the [native Jac compiler](https://jaclang.org/docs/latest/quick-guide/install)
-(version 0.37.23 or a newer 0.37.x patch), then install the declared dependencies:
+(version 0.37.23, pinned for launch), then install the declared dependencies:
 
 ```sh
 ~/.local/bin/jac install
@@ -59,7 +59,7 @@ The website discovers **every game in the official retail instant-game catalog**
 
 ## Collection and storage
 
-`michigan_live.py` stores complete, validated collections atomically in `.data/michigan.sqlite3`. Reads share that cache for six hours. The first read collects if the database is empty; the first read after expiry refreshes it. Failed refreshes retain the last successful collection and retry after five minutes. A failed initial collection produces an error, never fictional games. The details view shows collection and source-update timestamps. The dashboard defaults to estimated jackpot probability change since launch.
+`michigan_live.py` stores complete, validated collections atomically in `.data/michigan.sqlite3`. Reads share that cache for six hours. The first read collects if the database is empty; the first read after expiry refreshes it. Failed refreshes retain the last successful collection and retry after five minutes. A failed initial collection produces an error, never fictional games. The details view shows collection and source-update timestamps. The dashboard defaults to estimated gross return per dollar, with explanations and uncertainty flags beside the results.
 
 For a refresh independent of visitor traffic, schedule this command every six hours using cron or your hosting provider's job scheduler:
 
@@ -77,7 +77,7 @@ Official data supplies ticket price, advertised overall odds, catalog date, orig
 
 The catalog's `dateAdded` is displayed as the launch date; it is catalog metadata, not independently verified first-sale timing. Both ticket inventories are modeled because the official queries do not publish them. Estimated launch tickets = starting winning-prize counts × advertised overall odds (rounded to an integer). Estimated remaining fraction = pooled remaining / starting prize counts for tiers paying at most twice the ticket price. If no such tier exists, the lowest three tiers excluding the jackpot where possible are used. Estimated remaining tickets = launch tickets × that fraction, rounded and bounded between the count of remaining winners and launch inventory. A bound adjustment is disclosed in game details. These assumptions do not correct for sold-but-unclaimed winners or discarded tickets. Rounded published odds add uncertainty. Top-prize retention is remaining divided by original count of the largest prize. Estimated relative probability change = (remaining category winners / estimated remaining tickets) / (starting category winners / estimated launch tickets) − 1; positive means a modeled boost, negative a modeled drop. EV change remains a difference in return per dollar, expressed in percentage points. Each cached observation, including older snapshots, is evaluated using the same model on read. Zero-inventory games are excluded from rankings. Categories with no starting profit prizes are labeled “No launch profit prizes” rather than assigning a fictional change. Advertised overall odds are the published launch odds, not current odds.
 
-Unclaimed prizes can belong to purchased tickets. Prize retention alone does not establish favorable current odds or positive expected value. Demo snapshots remain available only as arithmetic test fixtures. The question feature remains a limited rule-based parser.
+Unclaimed prizes can belong to purchased tickets. Prize retention alone does not establish favorable current odds or positive expected value. Demo snapshots remain available only as arithmetic test fixtures. The question feature uses a bounded deterministic parser for rankings, price ranges, and metric explanations. Unsupported topics return an explicit scope message; no external language model is called. Suggested questions submit immediately, and the web interface stops waiting after 12 seconds with links to filters and definitions.
 
 ## Validation
 
@@ -107,10 +107,27 @@ provides the shared inline icons. All UI source remains Jac.
 
 Quick ticket-price filters apply immediately. Name/ID, ranking metric, and
 custom price-range changes apply with **Apply filters** or Enter. Rankings show
-12 games per page; every result remains accessible through pagination. Selecting
+25 games per page, with 50-row and all-results options; every result remains accessible through pagination. Selecting
 a game opens its full detail section. History and question errors are kept in
 their own sections so one failure does not hide successful ranking data.
 
 The independent Expo app and its raw JSON API keep their existing behavior.
 The shared launcher serves the web app on 8000 and the API on 8001; no temporary
 adapter or separately maintained frontend build is needed.
+
+## Launch checks
+
+The `BetBetter PR checks` workflow runs the `regression` job on every pull
+request and on pushes to `main`. It verifies the checksum of the official Jac
+0.37.23 Linux binary, runs backend tests and the client build, and checks the
+Expo client. Collector and model responses are mocked in tests. Setting
+`BETBETTER_OFFLINE=1` rejects accidental live collector requests; production
+must leave this flag unset.
+
+Mobile detail requests use a cancellable loader in
+`mobile/src/services/details.ts`, while the route keeps its game-ID/state/retry
+key. Regressions alongside the API tests cover switching A to B before A's
+history returns, late catalog responses, empty history, and failed requests.
+
+See [the launch runbook](docs/launch.md) for required branch checks, JacHammer
+deployment, and separate live smoke verification.

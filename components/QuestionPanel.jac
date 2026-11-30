@@ -9,6 +9,7 @@ def:pub QuestionPanel(
     error: str,
     onQuestion: Callable[[str], None],
     onAsk: Callable[[FormEvent], None],
+    onPrompt: Callable[[str], None],
     onInspect: Callable[[RankedGame], None],
     busy: bool
 ) -> JsxElement {
@@ -23,11 +24,11 @@ def:pub QuestionPanel(
                     <Icon name="spark" size={18}/>{" "}
                     YOUR RESEARCH ASSISTANT
                 </span>
-                <span className="tag">AI assisted</span>
+                <span className="tag">Calculated answers</span>
             </div>
             <h2 id="ask-heading">A question is a good place to start.</h2>
             <p className="section-description">
-                Ask in plain English. Get rankings backed by the same data and calculations.
+                Ask for rankings by return, jackpot odds, any-prize chance, or profit chance. Get quick definitions of EV and odds, backed by the same catalog calculations.
             </p>
             <form className="question-form" onSubmit={onAsk}>
                 <label className="sr-only" htmlFor="research-question">
@@ -56,7 +57,7 @@ def:pub QuestionPanel(
                     <button
                         type="button"
                         key={prompt}
-                        onClick={lambda { onQuestion(prompt); }}
+                        onClick={lambda { onPrompt(prompt); }}
                         disabled={asking}
                     >
                         {prompt}
@@ -64,11 +65,14 @@ def:pub QuestionPanel(
                     for prompt in [
                         "Best $10 scratchers",
                         "Top 5 games by jackpot odds",
-                        "Best expected return under $20"
+                        "Best expected return under $20",
+                        "Which games have the best chance of any prize?",
+                        "Explain gross versus net EV",
+                        "Why can estimated return exceed $1?"
                     ]
                 ]}
             </div>
-            {<p className="error" role="alert">{error}</p> if error else None}
+            {<div className="error" role="alert">{error}<p><a href="#rankings">Use explorer filters</a>{" · "}<a href="#methodology">Read metric definitions</a></p></div> if error else None}
             {<div className="answer" aria-live="polite">
                 <span className="answer-mode">
                     {"Calculated ranking"
@@ -104,13 +108,14 @@ def:pub QuestionPanel(
             </div>
                 if answer is not None
                 else None}
+            <p className="question-links"><a href="#rankings">Open game explorer</a>{" · "}<a href="#methodology">Read methodology and definitions</a></p>
             <details className="ai-disclaimer">
                 <summary>
                     <Icon name="info" size={15}/>{" "}
-                    About AI and responsible research
+                    Supported questions and responsible research
                 </summary>
                 <p>
-                    AI can produce inaccurate or incomplete information. Lottery odds, rankings, and expected returns are estimates, not guarantees. This information is educational and is not financial or gambling advice. Gambling involves financial risk. Please play responsibly.
+                    Answers use supported question patterns and the same calculations as the explorer. Unsupported requests are labeled explicitly. Lottery odds, rankings, and expected returns are estimates, not guarantees. This information is educational and is not financial or gambling advice. Gambling involves financial risk. Please play responsibly.
                 </p>
             </details>
         </section>;

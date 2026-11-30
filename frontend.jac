@@ -8,7 +8,8 @@ import from endpoints {
     Answer
 }
 import from .components.Icon { Icon }
-import from .components.Formatting { metric_label }
+import from .components.Formatting { metric_label, metric_description }
+import from react { useRef }
 import from .components.ResearchOverview { ResearchOverview }
 import from .components.RankingsTable { RankingsTable }
 import from .components.GameDetails { GameDetails }
@@ -21,8 +22,8 @@ def:pub Dashboard -> JsxElement {
         minimum: str = "0",
         maximum: str = "100",
         search: str = "",
-        sort_by: str = "jackpot_boost",
-        ranked_by: str = "jackpot_boost",
+        sort_by: str = "ev_per_dollar",
+        ranked_by: str = "ev_per_dollar",
         loading: bool = True,
         error: str = "",
         selected: RankedGame | None = None,
@@ -34,6 +35,8 @@ def:pub Dashboard -> JsxElement {
         asking: bool = False,
         question_error: str = "",
         active_section: str = "rankings";
+
+    request_id = useRef(0);
 
     async can with entry {
         await refresh();
@@ -54,6 +57,7 @@ def:pub Dashboard -> JsxElement {
     async def reset_filters -> None;
     async def inspect(item: RankedGame) -> None;
     async def ask(e: FormEvent) -> None;
+    async def ask_prompt(prompt: str) -> None;
 
     return
         <div className="app-layout">
@@ -145,7 +149,7 @@ def:pub Dashboard -> JsxElement {
                     <div className="breadcrumb">
                         Research desk
                         <span>/</span>
-                        <strong>Game explorer</strong>
+                        <strong>{"Ask the data" if active_section == "ask" else ("Methodology" if active_section == "methodology" else "Game explorer")}</strong>
                     </div>
                     <span className="source-status">
                         <span className="status-dot"/>
@@ -165,7 +169,7 @@ def:pub Dashboard -> JsxElement {
                                 <span>More perspective.</span>
                             </h1>
                             <p>
-                                Look beyond the printed odds. Explore Michigan scratch-offs with transparent data and a little more clarity.
+                                Compare Michigan scratch-offs by estimated return and prize odds. See what the numbers mean before drawing conclusions.
                             </p>
                         </div>
                         <div className="hero-card">
@@ -192,6 +196,15 @@ def:pub Dashboard -> JsxElement {
                             <span className="hero-card-orbit" aria-hidden="true"/>
                         </div>
                     </section>
+                    <details className="getting-started">
+                        <summary>New here? Start with these three steps</summary>
+                        <ol>
+                            <li>Choose a ticket price and apply a ranking. Estimated return per $1 is the starting view.</li>
+                            <li>Open a game to inspect its prize counts, launch/current odds, and collection history.</li>
+                            <li>Use Ask the data for quick rankings and definitions, or Methodology for the model's assumptions.</li>
+                        </ol>
+                        <a href="#rankings">Explore games</a>{" · "}<a href="#methodology">Read the methodology</a>
+                    </details>
                     <ResearchOverview games={games} loading={loading}/>
                     <section
                         id="rankings"
@@ -239,37 +252,37 @@ def:pub Dashboard -> JsxElement {
                                         onChange={lambda (e: ChangeEvent) { sort_by = e.target.value; }}
                                     >
                                         <option value="jackpot_boost">
-                                            Est. jackpot change vs launch
+                                            Jackpot chance change vs launch
                                         </option>
                                         <option value="profit_boost">
-                                            Est. profit change vs launch
+                                            Profit chance change vs launch
                                         </option>
                                         <option value="any_boost">
-                                            Est. any-prize change vs launch
+                                            Any-prize chance change vs launch
                                         </option>
                                         <option value="ev_per_dollar">
-                                            Est. gross EV per dollar
+                                            Estimated return per $1
                                         </option>
                                         <option value="non_jackpot_net_ev">
-                                            Est. net EV excluding jackpot
+                                            Net return excluding jackpot
                                         </option>
                                         <option value="any_probability">
-                                            Est. any-prize probability
+                                            Chance of any prize
                                         </option>
                                         <option value="profit_probability">
-                                            Est. profit probability
+                                            Chance of profit
                                         </option>
                                         <option value="jackpot_probability">
-                                            Est. jackpot odds
+                                            Jackpot odds
                                         </option>
                                         <option value="top_prizes_remaining">
                                             Top-prize retention
                                         </option>
                                         <option value="ev_change">
-                                            Est. EV change since launch
+                                            Return change since launch
                                         </option>
                                         <option value="jackpot_enrichment">
-                                            Est. jackpot enrichment
+                                            Jackpot retention vs tickets
                                         </option>
                                     </select>
                                 </label>
@@ -372,6 +385,9 @@ def:pub Dashboard -> JsxElement {
                                     </div>
                                 </details>
                             </div>
+                            <p className="metric-explanation" aria-live="polite">
+                                <strong>{metric_label(sort_by) + ": "}</strong>{metric_description(sort_by)}
+                            </p>
                         </form>
                         <div className="results-caption">
                             <span>
@@ -410,7 +426,8 @@ def:pub Dashboard -> JsxElement {
                             >
                                 How we calculate
                                 <Icon name="arrow" size={13}/>
-                            </a>
+                            </a>{" · "}
+                            <a href="https://michiganlottery.com/responsible-gaming" target="_blank" rel="noreferrer">Responsible gaming resources</a>
                         </p>
                     </div>
                     {<GameDetails
@@ -431,6 +448,7 @@ def:pub Dashboard -> JsxElement {
                             error={question_error}
                             onQuestion={lambda (value: str) { question = value; }}
                             onAsk={ask}
+                            onPrompt={ask_prompt}
                             onInspect={inspect}
                             busy={history_loading}
                         />
