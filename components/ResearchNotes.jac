@@ -73,7 +73,7 @@ def:pub ResearchNotes -> JsxElement {
                 </summary>
                 <div className="note-body">
                     <p>
-                        The complete official Michigan retail instant-game catalog is cached for six hours. Failed refreshes keep the last successful collection available; check the collection date in game details.
+                        Collections are reused for six hours. The next request after expiry attempts a refresh; this is not a guaranteed six-hour background schedule. Failed refreshes retain the last successful collection and retry after five minutes. Refresh results reloads this cache. Check the actual collection time above.
                     </p>
                     <p>
                         Each successful collection adds a snapshot. Historical observations use the same model when read. The displayed launch date is the catalog date, not an independently verified first-sale date.

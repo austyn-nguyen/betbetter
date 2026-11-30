@@ -1,5 +1,5 @@
 import from models { RankedGame }
-import from .Formatting { money, percent, odds, change, boost, date_label, count_label }
+import from .Formatting { money, percent, odds, change, boost, date_label, count_label, timestamp_label, launch_probability }
 import from .Icon { Icon }
 
 def:pub GameDetails(
@@ -63,12 +63,12 @@ def:pub GameDetails(
                     <span>Before ticket cost</span>
                 </div>
                 <div>
-                    <small>Est. net EV / ticket</small>
+                    <small>Est. net return / ticket</small>
                     <strong>{money(m.net_ev)}</strong>
                     <span>After ticket cost</span>
                 </div>
                 <div>
-                    <small>Est. net EV excl. jackpot</small>
+                    <small>Net return excl. jackpot</small>
                     <strong>{money(m.non_jackpot_net_ev)}</strong>
                     <span>Smaller-prize contribution</span>
                 </div>
@@ -78,6 +78,7 @@ def:pub GameDetails(
                     <span>Largest cash prize tier</span>
                 </div>
             </div>
+            {<p className="estimate-flag detail-warning">Estimated return exceeds $1 per $1. Remaining ticket inventory is modeled and unclaimed prizes may already be sold. This estimate does not establish a dependable profit opportunity.</p> if m.ev_per_dollar is not None and m.ev_per_dollar > 1 else None}
             <div className="detail-columns">
                 <div className="prize-section">
                     <div className="subsection-heading">
@@ -172,15 +173,15 @@ def:pub GameDetails(
                 <span>Est. probability change vs launch</span>
                 <div>
                     <small>Any prize</small>
-                    <strong>{boost(m.any_boost)}</strong>
+                    <strong>{boost(m.any_boost)}</strong><small>{"Launch: " + odds(launch_probability(item, "any"))}</small><small>{"Current: " + odds(m.any_probability)}</small>
                 </div>
                 <div>
                     <small>Profit</small>
-                    <strong>{boost(m.profit_boost)}</strong>
+                    <strong>{boost(m.profit_boost)}</strong><small>{"Launch: " + odds(launch_probability(item, "profit"))}</small><small>{"Current: " + odds(m.profit_probability)}</small>
                 </div>
                 <div>
                     <small>Jackpot</small>
-                    <strong>{boost(m.jackpot_boost)}</strong>
+                    <strong>{boost(m.jackpot_boost)}</strong><small>{"Launch: " + odds(launch_probability(item, "jackpot"))}</small><small>{"Current: " + odds(m.jackpot_probability)}</small>
                 </div>
             </div>
             <div className="history-section">
@@ -230,10 +231,8 @@ def:pub GameDetails(
                                     <tbody>
                                         {[
                                             <tr key={h.game.observed_at}>
-                                                <td>
-                                                    {h.game.observed_at.replace(
-                                                        "T", " "
-                                                    )}
+                                                <td title={h.game.observed_at}>
+                                                    {timestamp_label(h.game.observed_at)}
                                                 </td>
                                                 <td>
                                                     {money(h.metrics.ev_per_dollar)}
@@ -290,10 +289,10 @@ def:pub GameDetails(
             <div className="source-dates">
                 <span>{"Catalog date: " + date_label(g.launch_date)}</span>
                 <span title={g.source_updated_at}>
-                    {"Source updated: " + date_label(g.source_updated_at)}
+                    {"Source updated: " + timestamp_label(g.source_updated_at)}
                 </span>
                 <span title={g.observed_at}>
-                    {"Collected: " + date_label(g.observed_at) + " (UTC)"}
+                    {"Collected: " + timestamp_label(g.observed_at)}
                 </span>
             </div>
         </section>;

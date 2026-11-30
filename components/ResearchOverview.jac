@@ -1,5 +1,5 @@
 import from models { RankedGame }
-import from .Formatting { date_label }
+import from .Formatting { timestamp_label, collection_status }
 import from .Icon { Icon }
 
 def:pub ResearchOverview(games: list[RankedGame], loading: bool) -> JsxElement {
@@ -13,7 +13,7 @@ def:pub ResearchOverview(games: list[RankedGame], loading: bool) -> JsxElement {
                     Games in view
                 </span>
                 <strong>
-                    {"—" if loading else str(len(games))}
+                    {"Loading…" if loading else str(len(games))}
                     <span>scratch-offs</span>
                 </strong>
                 <small>Official Michigan catalog</small>
@@ -37,9 +37,9 @@ def:pub ResearchOverview(games: list[RankedGame], loading: bool) -> JsxElement {
                     Latest collection in view
                 </span>
                 <strong className="date-stat">
-                    {"—" if loading else date_label(latest)}
+                    {"Loading…" if loading else timestamp_label(latest)}
                 </strong>
-                <small>UTC · cache refreshes every 6 hours</small>
+                <small>{"Checking collection date…" if loading else collection_status(latest)}</small>
             </div>
         </div>;
 }

@@ -24,5 +24,8 @@ def:pub game_history(game_id: str, state: str = "MI") -> list[RankedGame] {
 }
 
 def:pub ask_question(question: str) -> Answer {
+    # Definitions and unsupported requests must work even if collection fails.
+    preliminary = answer_question(question, []);
+    if preliminary.mode != "Calculated ranking" { return preliminary; }
     return answer_question(question, latest_snapshots());
 }
