@@ -217,8 +217,10 @@ def:pub Dashboard -> JsxElement {
                                     EXPLORE THE CATALOG
                                 </span>
                                 <h2 id="rankings-heading">Scratch-off explorer.</h2>
-                                <p className="section-description">
-                                    Compare games. Follow the data. See the whole picture.
+                                <p className="section-description" aria-live="polite">
+                                    {"Refreshing results… Give it a moment while the data loads."
+                                        if loading
+                                        else "Compare games. Follow the data. See the whole picture."}
                                 </p>
                             </div>
                             <button
