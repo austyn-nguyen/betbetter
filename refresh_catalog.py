@@ -1,4 +1,4 @@
-"""Refresh the complete official Michigan scratch-off catalog."""
+"""Refresh the complete official Michigan scratch-off catalog on demand."""
 from michigan_live import load_snapshots
 
 if __name__ == "__main__":

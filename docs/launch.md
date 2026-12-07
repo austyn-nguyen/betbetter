@@ -45,16 +45,19 @@ Use one backend replica while the catalog uses SQLite. Verify the path selected
 by `MICHIGAN_CACHE_PATH` resides on a persistent volume before relying on saved
 history across redeploys. The project-local `.data/` cache, `.env` files, virtual
 environments, and `node_modules` are ignored and must not be uploaded. The
-hosted app collects its own official catalog; no development history is needed
-to start it.
+hosted app collects its own official catalog from `api.michiganlottery.com`.
+Use a clean checkout for uploading so untracked files stay out of the bundle.
 
 Use the platform's HTTPS URL. Production deployments require an available
-permanent-deploy slot; free sandbox deployments expire after 30 days. Check
-the account's actual limits before choosing the deployment target. Never
-upgrade a plan automatically.
+permanent-deploy slot. Check the account's plan and the expiry shown for any
+sandbox before sharing that URL.
 
-Set `JAC_PROFILE=production` on the host to disable development docs/graph
-routes and keep one SQLite writer with structured access logs.
+Set `JAC_PROFILE=production`, `JAC_SERVE_WORKERS=1`, `JAC_SERVE_DOCS=false`,
+and `JAC_SERVE_GRAPH=false` in the host environment. Use a host-managed
+`JAC_SERVE_AUTH_SECRET`. Verify that `/openapi.json` and `/graph/data` do not
+return their JSON payloads. When starting Jac directly, use
+`jac run --no-dev --profile production --host 0.0.0.0 --port <host-port>`
+to serve the compiled dashboard and API from the same port.
 
 Set `EXPO_PUBLIC_API_URL` to the full hosted HTTPS API base (`<public-url>/api`)
 when starting or building the Expo client; restart Metro after changing it.
