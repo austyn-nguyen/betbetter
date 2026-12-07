@@ -65,6 +65,18 @@ when starting or building the Expo client; restart Metro after changing it.
 Keep production secrets in the host's environment settings. Leave
 `BETBETTER_OFFLINE` unset on the host.
 
+## Vercel Hobby
+
+Use the Container framework preset. `Dockerfile.vercel` builds and runs the
+same Jac dashboard and both API surfaces. The container runs on the port set
+by Vercel and uses the verified Linux Jac 0.37.23 release.
+
+Set `JAC_SERVE_AUTH_SECRET` in the Vercel project's environment. The container
+keeps the SQLite cache under `/tmp`, so saved observations reset when Vercel
+replaces or scales down an instance. The next instance fetches fresh official
+data. Use durable storage for a deployment that needs longitudinal history
+across cold starts.
+
 ## Public smoke verification
 
 Once a URL exists, run `python3 scripts/smoke_public.py <https-url>` separately
