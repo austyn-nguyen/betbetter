@@ -20,7 +20,7 @@ import from .components.Styles { Styles }
 import from .components.Team { Team }
 import from .components.ThemeToggle { ThemeToggle }
 
-def:pub Dashboard(team: bool = False) -> JsxElement {
+def:pub Dashboard(page: str = "dashboard") -> JsxElement {
     has games: list[RankedGame] = [],
         minimum: str = "0",
         maximum: str = "100",
@@ -40,9 +40,12 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
         active_section: str = "rankings";
 
     request_id = useRef(0);
+    show_rankings = page == "dashboard";
+    research_title = "Ask the data" if active_section == "ask" else ("Methodology" if active_section == "methodology" else "Game explorer");
+    section_title = "Team" if page == "team" else ("Settings" if page == "settings" else research_title);
 
     async can with entry {
-        if not team { await refresh(); }
+        if show_rankings { await refresh(); }
     }
     can with [selected] entry {
         if selected {
@@ -64,14 +67,15 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
 
     return
         <div className="app-layout">
-            <title>{"Team · betBetter" if team else "betBetter · Michigan scratch-off research"}</title>
+            <title>{"betBetter · Michigan scratch-off research" if show_rankings else section_title + " · betBetter"}</title>
             <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg"/>
             <Styles/>
+            {<ThemeToggle visible={False}/> if page != "settings" else None}
             <a className="skip-link" href="#main-content">Skip to main content</a>
             <aside className="sidebar" aria-label="Main navigation">
                 <a
                     className="wordmark"
-                    href={"/" if team else "#main-content"}
+                    href={"#main-content" if show_rankings else "/"}
                     aria-label="betBetter home"
                 >
                     <span className="brand-symbol">
@@ -84,14 +88,14 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
                     </span>
                 </a>
                 <span className="workspace-label">THE RESEARCH DESK</span>
-                <nav>
+                <nav className="dashboard-nav" aria-label="Research">
                     <a
-                        href={"/#rankings" if team else "#rankings"}
+                        href={"#rankings" if show_rankings else "/#rankings"}
                         className={"nav-link active"
-                            if not team and active_section == "rankings"
+                            if show_rankings and active_section == "rankings"
                             else "nav-link"}
                         aria-current={"location"
-                            if not team and active_section == "rankings"
+                            if show_rankings and active_section == "rankings"
                             else None}
                         onClick={lambda { active_section = "rankings"; }}
                     >
@@ -100,34 +104,29 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
                         <span className="nav-count">MI</span>
                     </a>
                     <a
-                        href={"/#ask" if team else "#ask"}
+                        href={"#ask" if show_rankings else "/#ask"}
                         className={"nav-link active"
-                            if active_section == "ask"
+                            if show_rankings and active_section == "ask"
                             else "nav-link"}
-                        aria-current={"location" if active_section == "ask" else None}
+                        aria-current={"location" if show_rankings and active_section == "ask" else None}
                         onClick={lambda { active_section = "ask"; }}
                     >
                         <Icon name="spark"/>
                         Ask the data
                     </a>
                     <a
-                        href={"/#methodology" if team else "#methodology"}
+                        href={"#methodology" if show_rankings else "/#methodology"}
                         className={"nav-link active"
-                            if active_section == "methodology"
+                            if show_rankings and active_section == "methodology"
                             else "nav-link"}
                         aria-current={"location"
-                            if active_section == "methodology"
+                            if show_rankings and active_section == "methodology"
                             else None}
                         onClick={lambda { active_section = "methodology"; }}
                     >
                         <Icon name="book"/>
                         Methodology
                     </a>
-                    <Link to="/team" className={"nav-link active" if team else "nav-link"}
-                        aria-current={"page" if team else None}>
-                        <Icon name="team"/>
-                        Team
-                    </Link>
                 </nav>
                 <div className="sidebar-bottom">
                     <div className="source-note">
@@ -139,7 +138,7 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
                             Independent research powered by official Michigan Lottery data.
                         </p>
                         <a
-                            href={"/#methodology" if team else "#methodology"}
+                            href={"#methodology" if show_rankings else "/#methodology"}
                             onClick={lambda { active_section = "methodology"; }}
                         >
                             See how it works
@@ -150,6 +149,16 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
                         <span className="status-dot"/>
                         Michigan, USA
                     </span>
+                    <nav className="utility-nav" aria-label="Project and preferences">
+                        <Link to="/team" className={"nav-link active" if page == "team" else "nav-link"}
+                            aria-current={"page" if page == "team" else None}>
+                            <Icon name="team"/> Team
+                        </Link>
+                        <Link to="/settings" className={"nav-link active" if page == "settings" else "nav-link"}
+                            aria-current={"page" if page == "settings" else None}>
+                            <Icon name="settings"/> Settings
+                        </Link>
+                    </nav>
                 </div>
             </aside>
             <div className="app-content">
@@ -157,18 +166,24 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
                     <div className="breadcrumb">
                         Research desk
                         <span>/</span>
-                        <strong>{"Team" if team else ("Ask the data" if active_section == "ask" else ("Methodology" if active_section == "methodology" else "Game explorer"))}</strong>
+                        <strong>{section_title}</strong>
                     </div>
-                    <div className="topbar-actions">
-                        <span className="source-status">
-                            <span className="status-dot"/>
-                            Official Michigan data
-                        </span>
-                        <ThemeToggle/>
-                    </div>
+                    <span className="source-status">
+                        <span className="status-dot"/>
+                        Official Michigan data
+                    </span>
                 </header>
                 <main id="main-content" className="shell">
-                    {<Team/> if team else <>
+                    {<Team/> if page == "team" else (<section className="settings-page" aria-labelledby="settings-heading">
+                        <h1 id="settings-heading">Settings</h1>
+                        <section className="panel settings-panel" aria-labelledby="appearance-heading">
+                            <div>
+                                <h2 id="appearance-heading">Appearance</h2>
+                                <p className="section-description">Your theme preference is saved in this browser.</p>
+                            </div>
+                            <ThemeToggle/>
+                        </section>
+                    </section> if page == "settings" else <>
                     <section className="hero">
                         <div>
                             <span className="eyebrow">
@@ -468,9 +483,9 @@ def:pub Dashboard(team: bool = False) -> JsxElement {
                         />
                         <ResearchNotes/>
                     </div>
-                    </>}
+                    </>)}
                     <footer>
-                        <a className="footer-brand" href={"/" if team else "#main-content"}>
+                        <a className="footer-brand" href={"#main-content" if show_rankings else "/"}>
                             betBetter
                             <span>.</span>
                         </a>

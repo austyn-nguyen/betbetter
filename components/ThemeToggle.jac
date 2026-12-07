@@ -13,13 +13,14 @@ def initial_dark_mode -> bool {
     return preference.matches == True;
 }
 
-def:pub ThemeToggle -> JsxElement {
+def:pub ThemeToggle(visible: bool = True) -> JsxElement {
     has dark_mode: bool = initial_dark_mode();
 
     can with [dark_mode] entry {
         document.documentElement.setAttribute("data-theme", "dark" if dark_mode else "light");
     }
 
+    if not visible { return <></>; }
     return <button type="button" className="secondary theme-toggle" aria-pressed={dark_mode}
         onClick={lambda {
             next_dark = not dark_mode;

@@ -3,10 +3,10 @@ import from .Icon { Icon }
 
 def:pub Team -> JsxElement {
     contributors = [
-        ("Eli Helzberg", "elihelzberg", "EH"),
-        ("Austyn Nguyen", "austyn-nguyen", "AN"),
-        ("Xiaohan Xie", "xiaohanxie613", "XX"),
-        ("1manshul", "1manshul", "M")
+        ("Eli Helzberg", "elihelzberg", "eli-helzberg-896702290", "EH"),
+        ("Austyn Nguyen", "austyn-nguyen", "austyn-an-nguyen", "AN"),
+        ("Xiaohan Xie", "xiaohanxie613", "xiaohanxie613", "XX"),
+        ("Anshul Mohanty", "1manshul", "anshulmohanty", "AM")
     ];
 
     return <section className="team-page" aria-labelledby="team-heading">
@@ -25,11 +25,18 @@ def:pub Team -> JsxElement {
                     <span className="team-initials" aria-hidden="true">{initials}</span>
                     <div>
                         <h2>{name}</h2>
-                        <a href={"https://github.com/" + handle} aria-label={name + " on GitHub"}>
-                            {"@" + handle} <Icon name="external" size={13}/>
-                        </a>
+                        <div className="team-profile-links">
+                            <a href={"https://github.com/" + handle}
+                                aria-label={"View profile on GitHub for " + name}>
+                                <Icon name="github" size={15}/> View Profile
+                            </a>
+                            <a href={"https://www.linkedin.com/in/" + linkedin + "/"}
+                                aria-label={"LinkedIn profile for " + name}>
+                                LinkedIn <Icon name="external" size={13}/>
+                            </a>
+                        </div>
                     </div>
-                </li> for (name, handle, initials) in contributors
+                </li> for (name, handle, linkedin, initials) in contributors
             ]}
         </ul>
     </section>;

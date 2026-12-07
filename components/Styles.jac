@@ -175,23 +175,30 @@ def:pub Styles -> JsxElement {
     #ask, #methodology, #rankings { scroll-margin-top: 24px; }
     @media (max-width: 760px) { .filter-top { display: flex; flex-direction: column; }.filter-bottom { margin-top: 0; padding-right: 0; flex-wrap: wrap; }.table-footer { flex-wrap: wrap; }.results-caption > span { font-size: .8125rem; }.detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }#ask, #methodology, #rankings { scroll-margin-top: 125px; }.change-strip { grid-template-columns: 1fr; }.hero-card { display: none; } }
 
-    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .sidebar { overflow-y: auto; }
+    .sidebar .utility-nav { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); gap: 3px; }
     .theme-toggle { min-height: 36px; }
-    .team-page { max-width: 840px; padding-block: 12px 36px; }
+    .team-page, .settings-page { max-width: 840px; padding-block: 12px 36px; }
     .team-page .hero { align-items: end; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
     .team-card { display: flex; align-items: center; gap: 16px; padding: 22px; }
     .team-card h2 { font-size: 20px; letter-spacing: -.35px; margin-bottom: 5px; }
+    .team-profile-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
     .team-card a { display: inline-flex; gap: 6px; align-items: center; font-size: .875rem; }
     .team-initials { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 650; }
+    .settings-panel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding: 22px; }
+    .settings-panel h2 { font-size: 20px; }
     @media (max-width: 700px) {
         .topbar { gap: 10px; }
-        .topbar-actions .source-status { display: none; }
         .theme-toggle { padding-inline: 10px; font-size: .75rem; }
-        .sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-        .sidebar .nav-link { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: .6875rem; text-align: center; }
+        .sidebar .dashboard-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+        .sidebar .dashboard-nav .nav-link { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: .6875rem; text-align: center; }
+        .sidebar-bottom { display: block; padding: 0; }
+        .sidebar-bottom .source-note, .sidebar-foot { display: none; }
+        .sidebar .utility-nav { display: flex; justify-content: flex-start; margin-top: 0; padding: 4px 0; }
+        .utility-nav .nav-link { flex: 0 0 auto; padding: 7px 10px; border-radius: 6px; font-size: .75rem; }
     }
-    @media (max-width: 540px) { .team-grid { grid-template-columns: 1fr; }.team-page h1 { font-size: 36px; letter-spacing: -1.4px; } }
+    @media (max-width: 540px) { .team-grid { grid-template-columns: 1fr; }:is(.team-page, .settings-page) h1 { font-size: 36px; letter-spacing: -1.4px; } }
 
     :root[data-theme="dark"] {
         color-scheme: dark;
