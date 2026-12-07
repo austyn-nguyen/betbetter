@@ -3,5 +3,13 @@ import from endpoints { list_games, game_history, ask_question }
 import from mobile_api { mobile_games, mobile_game_history, mobile_ask }
 import startup;
 import from .frontend { Dashboard }
+import from "@jac/runtime" { Router, Routes, Route }
 
-def:pub app -> JsxElement { return <Dashboard/>; }
+def:pub app -> JsxElement {
+    return <Router>
+        <Routes>
+            <Route path="/team" element={<Dashboard key="team" team={True}/>}/>
+            <Route path="*" element={<Dashboard key="dashboard"/>}/>
+        </Routes>
+    </Router>;
+}

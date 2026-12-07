@@ -10,14 +10,17 @@ import from endpoints {
 import from .components.Icon { Icon }
 import from .components.Formatting { metric_label, metric_description }
 import from react { useRef }
+import from "@jac/runtime" { Link }
 import from .components.ResearchOverview { ResearchOverview }
 import from .components.RankingsTable { RankingsTable }
 import from .components.GameDetails { GameDetails }
 import from .components.QuestionPanel { QuestionPanel }
 import from .components.ResearchNotes { ResearchNotes }
 import from .components.Styles { Styles }
+import from .components.Team { Team }
+import from .components.ThemeToggle { ThemeToggle }
 
-def:pub Dashboard -> JsxElement {
+def:pub Dashboard(team: bool = False) -> JsxElement {
     has games: list[RankedGame] = [],
         minimum: str = "0",
         maximum: str = "100",
@@ -39,7 +42,7 @@ def:pub Dashboard -> JsxElement {
     request_id = useRef(0);
 
     async can with entry {
-        await refresh();
+        if not team { await refresh(); }
     }
     can with [selected] entry {
         if selected {
@@ -61,14 +64,14 @@ def:pub Dashboard -> JsxElement {
 
     return
         <div className="app-layout">
-            <title>betBetter · Michigan scratch-off research</title>
+            <title>{"Team · betBetter" if team else "betBetter · Michigan scratch-off research"}</title>
             <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg"/>
             <Styles/>
-            <a className="skip-link" href="#main-content">Skip to research</a>
+            <a className="skip-link" href="#main-content">Skip to main content</a>
             <aside className="sidebar" aria-label="Main navigation">
                 <a
                     className="wordmark"
-                    href="#main-content"
+                    href={"/" if team else "#main-content"}
                     aria-label="betBetter home"
                 >
                     <span className="brand-symbol">
@@ -83,12 +86,12 @@ def:pub Dashboard -> JsxElement {
                 <span className="workspace-label">THE RESEARCH DESK</span>
                 <nav>
                     <a
-                        href="#rankings"
+                        href={"/#rankings" if team else "#rankings"}
                         className={"nav-link active"
-                            if active_section == "rankings"
+                            if not team and active_section == "rankings"
                             else "nav-link"}
                         aria-current={"location"
-                            if active_section == "rankings"
+                            if not team and active_section == "rankings"
                             else None}
                         onClick={lambda { active_section = "rankings"; }}
                     >
@@ -97,7 +100,7 @@ def:pub Dashboard -> JsxElement {
                         <span className="nav-count">MI</span>
                     </a>
                     <a
-                        href="#ask"
+                        href={"/#ask" if team else "#ask"}
                         className={"nav-link active"
                             if active_section == "ask"
                             else "nav-link"}
@@ -108,7 +111,7 @@ def:pub Dashboard -> JsxElement {
                         Ask the data
                     </a>
                     <a
-                        href="#methodology"
+                        href={"/#methodology" if team else "#methodology"}
                         className={"nav-link active"
                             if active_section == "methodology"
                             else "nav-link"}
@@ -120,6 +123,11 @@ def:pub Dashboard -> JsxElement {
                         <Icon name="book"/>
                         Methodology
                     </a>
+                    <Link to="/team" className={"nav-link active" if team else "nav-link"}
+                        aria-current={"page" if team else None}>
+                        <Icon name="team"/>
+                        Team
+                    </Link>
                 </nav>
                 <div className="sidebar-bottom">
                     <div className="source-note">
@@ -131,7 +139,7 @@ def:pub Dashboard -> JsxElement {
                             Independent research powered by official Michigan Lottery data.
                         </p>
                         <a
-                            href="#methodology"
+                            href={"/#methodology" if team else "#methodology"}
                             onClick={lambda { active_section = "methodology"; }}
                         >
                             See how it works
@@ -149,14 +157,18 @@ def:pub Dashboard -> JsxElement {
                     <div className="breadcrumb">
                         Research desk
                         <span>/</span>
-                        <strong>{"Ask the data" if active_section == "ask" else ("Methodology" if active_section == "methodology" else "Game explorer")}</strong>
+                        <strong>{"Team" if team else ("Ask the data" if active_section == "ask" else ("Methodology" if active_section == "methodology" else "Game explorer"))}</strong>
                     </div>
-                    <span className="source-status">
-                        <span className="status-dot"/>
-                        Official Michigan data
-                    </span>
+                    <div className="topbar-actions">
+                        <span className="source-status">
+                            <span className="status-dot"/>
+                            Official Michigan data
+                        </span>
+                        <ThemeToggle/>
+                    </div>
                 </header>
                 <main id="main-content" className="shell">
+                    {<Team/> if team else <>
                     <section className="hero">
                         <div>
                             <span className="eyebrow">
@@ -456,8 +468,9 @@ def:pub Dashboard -> JsxElement {
                         />
                         <ResearchNotes/>
                     </div>
+                    </>}
                     <footer>
-                        <a className="footer-brand" href="#main-content">
+                        <a className="footer-brand" href={"/" if team else "#main-content"}>
                             betBetter
                             <span>.</span>
                         </a>

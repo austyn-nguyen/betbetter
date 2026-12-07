@@ -174,6 +174,53 @@ def:pub Styles -> JsxElement {
     .question-links { font-size: .875rem; line-height: 1.7; }.question-links a, .getting-started a, .error a { text-decoration: underline; text-underline-offset: 3px; }
     #ask, #methodology, #rankings { scroll-margin-top: 24px; }
     @media (max-width: 760px) { .filter-top { display: flex; flex-direction: column; }.filter-bottom { margin-top: 0; padding-right: 0; flex-wrap: wrap; }.table-footer { flex-wrap: wrap; }.results-caption > span { font-size: .8125rem; }.detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }#ask, #methodology, #rankings { scroll-margin-top: 125px; }.change-strip { grid-template-columns: 1fr; }.hero-card { display: none; } }
+
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .theme-toggle { min-height: 36px; }
+    .team-page { max-width: 840px; padding-block: 12px 36px; }
+    .team-page .hero { align-items: end; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .team-card { display: flex; align-items: center; gap: 16px; padding: 22px; }
+    .team-card h2 { font-size: 20px; letter-spacing: -.35px; margin-bottom: 5px; }
+    .team-card a { display: inline-flex; gap: 6px; align-items: center; font-size: .875rem; }
+    .team-initials { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 650; }
+    @media (max-width: 700px) {
+        .topbar { gap: 10px; }
+        .topbar-actions .source-status { display: none; }
+        .theme-toggle { padding-inline: 10px; font-size: .75rem; }
+        .sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+        .sidebar .nav-link { flex-direction: column; gap: 4px; padding: 8px 2px; font-size: .6875rem; text-align: center; }
+    }
+    @media (max-width: 540px) { .team-grid { grid-template-columns: 1fr; }.team-page h1 { font-size: 36px; letter-spacing: -1.4px; } }
+
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #141a16; --surface: #1c2520; --ink: #edf1e9;
+        --muted: #aab9a8; --green: #a9dba9; --green-dark: #c9ecc1;
+        --green-soft: #2a3c2e; --line: #3a4a3d;
+        --tinted-surface: #212c24; --raised-surface: #253229;
+        --warning-bg: #382a20; --warning-ink: #f4c288; --warning-line: #735539;
+    }
+    :where(:root[data-theme="dark"]) :is(.sidebar, .topbar, .secondary, .search-field, input, select, textarea, .sort-field, .price-chip, .range-inputs, .icon-button, .getting-started) { background: var(--surface); }
+    :where(:root[data-theme="dark"]) :is(.source-note, .filters, th, .table-footer, .question-form, .suggestions button, .formula, .detail-stats, .model-notes, .price-tag, .tag, .source-status) { background: var(--tinted-surface); }
+    :where(:root[data-theme="dark"]) :is(.hero-card, .hero-card-icon, .answer, .research-principle, .price-chip.selected, th.selected-column, .nav-count) { background: var(--green-soft); }
+    :where(:root[data-theme="dark"]) :is(.nav-link:hover, .secondary:hover:not(:disabled), .icon-button:hover:not(:disabled), .rankings-table tbody tr:hover, .suggestions button:hover:not(:disabled)) { background: var(--raised-surface); }
+    :where(:root[data-theme="dark"]) :is(.row-open, .search-field input, .sort-field select, .question-form textarea) { background: transparent; }
+    :where(:root[data-theme="dark"]) :is(.source-note, .secondary, .search-field, input, select, textarea, .sort-field, .price-chip, .source-status, .hero-card, .question-form, .suggestions button, .answer, .formula, .model-notes, .tag, .game-tile, .answer-game, .question-actions, td, .model-notes dl > div) { border-color: var(--line); }
+    :where(:root[data-theme="dark"]) :is(.workspace-label, .nav-link, .breadcrumb, .source-status, .hero-card-label, .stat-label, .stat-label svg, .overview-stat > strong span, .overview-stat > small, .section-kicker, .section-description, .secondary, .search-field, .sort-field, .price-chips > span, .price-chip, .price-range summary, .range-inputs > span, .results-caption, .caption-separator, .text-button, th, .rank-number, .game-name small, .price-tag, .numeric, .retention-value, .icon-button, .table-footer p, .pagination > span, .loading-state, .empty-state, .empty-state h3, .data-note, .question-actions > span, .suggestions > span, .suggestions button, .ai-disclaimer summary, .ai-disclaimer p, .answer > p, .answer-game small, .note-number, .note-body p, .formula, .research-principle, .details-heading p, .detail-stats small, .detail-stats span, .model-notes dt, .model-notes p, .change-strip > span, .change-strip small, .source-dates, .muted, .history-pagination > span, .supporting-metrics span, footer, .metric-explanation, .odds-context) { color: var(--muted); }
+    :where(:root[data-theme="dark"]) :is(.breadcrumb strong, .answer-game, .model-notes dd, .method summary) { color: var(--ink); }
+    :where(:root[data-theme="dark"]) :is(.nav-link.active, .nav-count, .price-chip.selected, th.selected-column, .data-note a, .detail-stats strong, .change-strip strong, .supporting-metrics strong, .research-principle strong, .footer-brand, .tag) { color: var(--green); }
+    :where(:root[data-theme="dark"]) :is(input, textarea)::placeholder { color: var(--muted); }
+    :where(:root[data-theme="dark"]) :is(.primary, .skip-link, .brand-symbol) { color: var(--bg); }
+    :where(:root[data-theme="dark"]) :is(.error, .estimate-flag) { color: var(--warning-ink); background: var(--warning-bg); border-color: var(--warning-line); }
+    :where(:root[data-theme="dark"]) .error .text-button { color: var(--warning-ink); }
+    :where(:root[data-theme="dark"]) .tile-0 { background: #333e27; color: #c1d196; }
+    :where(:root[data-theme="dark"]) .tile-1 { background: #392e24; color: #e1bd8e; }
+    :where(:root[data-theme="dark"]) .tile-2 { background: #293c32; color: #a3cbb4; }
+    :where(:root[data-theme="dark"]) .tile-3 { background: #342c3d; color: #d0b7de; }
+    :where(:root[data-theme="dark"]) .hero-card-orbit { border-color: var(--line); box-shadow: 0 0 0 17px var(--green-soft), 0 0 0 18px var(--line); }
+    :where(:root[data-theme="dark"]) .retention-track { background: var(--line); }
+    :where(:root[data-theme="dark"]) .loader { border-color: var(--line); border-top-color: var(--green); }
     """}
         </style>;
 }
