@@ -13,7 +13,7 @@ import time
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-API = 'https://www.michiganlottery.com/api'
+API = 'https://api.michiganlottery.com/api'
 CATALOG = '{ getCMSGames(removeHiddenGames: true) { name identifier igtId gameCategoryIdentifier displayedTicketPrice overallOdds dateAdded } }'
 PRIZES = '''query RetailPrizesRemaining($id: Int!) {
  getRetailTopPrizesRemainingForGameDetails(cms_game_igt_id: $id) {

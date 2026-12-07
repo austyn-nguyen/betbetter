@@ -33,8 +33,7 @@ reset rankings. Restart `jac run --dev` after changing the filter.
 
 Run **one** shared Jac server with `python3 dev.py` in this directory.
 This pins the desktop/proxy to port 8000 and the API to port 8001, and refuses
-to start if either port is occupied. Do not start a second Jac or `server.py`
-process for mobile. In a second
+to start if either port is occupied. In a second
 terminal, run `cd mobile && npx expo start --go`, then scan the QR code with Expo
 Go. Keep the computer and phone on the same Wi-Fi; Expo tunnel mode does not
 expose the local data API.
@@ -52,10 +51,9 @@ or another Node version supported by the installed Expo/React Native SDK).
 
 The Jac server also exposes `POST /api/games`, `GET /api/games/{game_id}/history`,
 and `POST /api/ask` for the mobile app. These return bare JSON and call the same
-services and SQLite cache as the website. A separate `server.py` process is not
-needed. Restart the Jac server after first adding these routes.
+services and SQLite cache as the website.
 
-The website discovers **every game in the official retail instant-game catalog** rather than keeping a fixed ID list. On October 8, 2026 this was 107 games. It uses the GraphQL prize query from the original `test_lottery.py`, batching ten games per request. Catalog counts can change as games launch or disappear. Draw games, online games, pull tabs and Fast Cash are separate categories.
+The website discovers every game in the official retail instant-game catalog and requests prize data for ten games at a time. Catalog counts can change as games launch or disappear. Draw games, online games, pull tabs and Fast Cash are separate categories.
 
 ## Collection and storage
 
@@ -64,7 +62,7 @@ The website discovers **every game in the official retail instant-game catalog**
 For a refresh independent of visitor traffic, schedule this command every six hours using cron or your hosting provider's job scheduler:
 
 ```sh
-cd /absolute/path/to/betBetter && python3 test_lottery.py
+cd /absolute/path/to/betBetter && python3 refresh_catalog.py
 ```
 
 This command refreshes the database used by the website, without rebuilding the frontend. A scheduler is not installed automatically. `MICHIGAN_CACHE_PATH` optionally sets a durable database location shared by the server and refresh job. Back up this file to preserve history. SQLite fits a single-server deployment; use a shared Postgres database and one refresh worker for multiple application servers. An in-process lock prevents concurrent refreshes within one server process; scheduled collectors or multiple processes should be coordinated by a single writer. Snapshot history grows with successful collections.
@@ -88,7 +86,7 @@ jac build --as client
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The Jac tests cover calculation, filtering, all 107 results without truncation, missing inventory, estimated probability changes, ingestion idempotency and service history with a mocked source. Python tests cover collector parsing, complete batch storage, cache reuse, failed-refresh retention, pooled estimates, fallbacks and feasibility bounds. Live collection can be verified with `python3 test_lottery.py`.
+The Jac tests cover calculation, filtering, all 107 fixture results without truncation, missing inventory, estimated probability changes, ingestion idempotency and service history with a mocked source. Python tests cover collector parsing, complete batch storage, cache reuse, failed-refresh retention, pooled estimates, fallbacks and feasibility bounds. Verify live collection with `python3 refresh_catalog.py`.
 
 ## Jackpot and smaller-prize metrics
 

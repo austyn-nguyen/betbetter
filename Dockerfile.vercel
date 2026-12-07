@@ -1,0 +1,36 @@
+FROM node:22-trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG TARGETARCH
+RUN set -eux; \
+    case "$TARGETARCH" in amd64) arch=x86_64 ;; arm64) arch=aarch64 ;; *) exit 1 ;; esac; \
+    asset="jac-0.37.23-linux-$arch"; \
+    release=https://github.com/jaseci-labs/jac/releases/download/v0.37.23; \
+    cd /tmp; \
+    curl -fsSLO "$release/$asset"; \
+    curl -fsSLO "$release/$asset.sha256"; \
+    sha256sum -c "$asset.sha256"; \
+    install -m 0755 "$asset" /usr/local/bin/jac; \
+    rm "$asset" "$asset.sha256"
+
+WORKDIR /app
+COPY jac.toml jac.lock ./
+RUN jac install
+
+COPY *.jac *.py ./
+COPY adapters ./adapters
+COPY assets ./assets
+COPY components ./components
+RUN jac build --as client
+
+ENV JAC_PROFILE=production \
+    JAC_SERVE_WORKERS=1 \
+    JAC_SERVE_DOCS=false \
+    JAC_SERVE_GRAPH=false \
+    MICHIGAN_CACHE_PATH=/tmp/betbetter/michigan.sqlite3
+
+EXPOSE 80
+CMD ["sh", "-c", "exec jac run --no-dev --host 0.0.0.0 --port \"${PORT:-80}\""]
