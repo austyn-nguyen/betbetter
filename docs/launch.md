@@ -55,7 +55,8 @@ sandbox before sharing that URL.
 Set `JAC_PROFILE=production`, `JAC_SERVE_WORKERS=1`, `JAC_SERVE_DOCS=false`,
 and `JAC_SERVE_GRAPH=false` in the host environment. Use a host-managed
 `JAC_SERVE_AUTH_SECRET`. Verify that `/openapi.json` and `/graph/data` do not
-return their JSON payloads. When starting Jac directly, use
+return their JSON payloads. The project disables Jac's built-in admin portal
+and its bootstrap account. When starting Jac directly, use
 `jac run --no-dev --profile production --host 0.0.0.0 --port <host-port>`
 to serve the compiled dashboard and API from the same port.
 
